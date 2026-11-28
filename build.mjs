@@ -41,7 +41,6 @@ const AVAIL = {
   back_order: { label: "On back order", cls: "a-bo" },
   ask: { label: "Ask us", cls: "a-ask" },
 };
-const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(BIZ.maps_query)}`;
 const waUrl = (text) => BIZ.whatsapp
   ? `https://wa.me/${BIZ.whatsapp.replace(/[^\d]/g, "")}${text ? `?text=${encodeURIComponent(text)}` : ""}`
   : null;
@@ -157,7 +156,7 @@ ${body}
   <div class="foot-in">
     <div>
       <img src="/brand/ctp_logo_light_v3.webp" alt="" width="160" height="48" loading="lazy">
-      <p>${esc(BIZ.legal_name)}<br>${BIZ.address_lines.map(esc).join("<br>")}</p>
+      <p>${esc(BIZ.legal_name)}${regLine("<br>")}<br>KwaZulu-Natal, South Africa</p>
     </div>
     <div>
       <p><a href="mailto:${esc(BIZ.email)}">${esc(BIZ.email)}</a>${BIZ.phone ? `<br><a href="tel:${esc(BIZ.phone.replace(/\s/g, ""))}">${esc(BIZ.phone)}</a>` : ""}</p>
@@ -230,8 +229,8 @@ function home({ parts, sections }) {
   const body = `
 <section class="hero">
   <div class="hero-copy">
-    <h1>FAW JH6 parts, on the shelf in KZN.</h1>
-    <p class="lede">Cab, body, lighting and trim parts for FAW JH6 trucks. Pick your truck, tap the part on the drawing, see what is in stock, then come in or ask us for a quote.</p>
+    <h1>FAW JH6 parts, in stock in KZN.</h1>
+    <p class="lede">Cab, body, lighting and trim parts for FAW JH6 trucks. Pick your truck, tap the part on the drawing, see what is in stock, then ask us for a quote.</p>
     <form class="search" action="/parts/" method="get" role="search">
       <label for="q" class="sr">Search parts</label>
       <input id="q" name="q" type="search" placeholder="Bumper, mirror, 8406010…" autocomplete="off">
@@ -242,6 +241,8 @@ function home({ parts, sections }) {
     <img src="/brand/truck_line.webp" alt="" width="560" height="480">
   </div>
 </section>
+
+${trustStrip()}
 
 <section class="band">
   <div class="wrap">
@@ -258,8 +259,8 @@ function home({ parts, sections }) {
   <h2>How buying works</h2>
   <ol class="steps">
     <li><h3>Find the part</h3><p>Search by name or the OEM number stamped on the old part. Each part shows whether it is in stock or on back order.</p></li>
-    <li><h3>Ask for a price</h3><p>We quote every order. Email us${BIZ.whatsapp ? ", WhatsApp us" : ""} or come to the counter with the part number.</p></li>
-    <li><h3>Collect in Ballito</h3><p>Pick up from our store in Shakas Head. Account customers order and track quotes in the CTP app.</p></li>
+    <li><h3>Ask for a price</h3><p>We quote every order. WhatsApp or email us the part number and we send you a quote.</p></li>
+    <li><h3>Delivery or collection</h3><p>We arrange delivery or collection in KZN once you accept the quote. Account customers order and track quotes in the CTP app.</p></li>
   </ol>
 </section>
 
@@ -273,30 +274,23 @@ function home({ parts, sections }) {
   </div>
 </section>
 
-${visitBlock()}
 `;
   const jsonld = {
     "@context": "https://schema.org",
-    "@type": "AutoPartsStore",
+    "@type": "Organization",
     name: BIZ.trading_name,
     legalName: BIZ.legal_name,
     url: BIZ.site_url,
     email: BIZ.email,
     ...(BIZ.phone ? { telephone: BIZ.phone.replace(/\s/g, "") } : {}),
-    ...(BIZ.hours ? { openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "17:00" }] } : {}),
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: BIZ.address_lines[0],
-      addressLocality: "Ballito",
-      addressRegion: "KwaZulu-Natal",
-      postalCode: "4381",
-      addressCountry: "ZA",
-    },
+    ...(BIZ.reg_no ? { identifier: BIZ.reg_no } : {}),
+    ...(BIZ.vat_no ? { vatID: BIZ.vat_no } : {}),
+    areaServed: "KwaZulu-Natal, South Africa",
   };
   return page({
     path: "/",
-    title: "China Truck Parts | FAW JH6 truck parts in Ballito, KZN",
-    description: `FAW JH6 truck parts in stock at Shakas Head, Ballito. ${n.in_stock} parts on the shelf. Search by name or OEM number and ask for a quote.`,
+    title: "China Truck Parts | FAW JH6 truck parts in KZN",
+    description: `FAW JH6 truck parts in stock in KZN. ${n.in_stock} parts in stock now. Search by name or OEM number and ask for a quote.`,
     body,
     jsonld,
   });
@@ -327,20 +321,23 @@ function truckPage(t) {
     <noscript><p>The ${esc(t.title)} parts drawings need JavaScript. <a href="/parts/">Browse the parts list</a> or WhatsApp us on ${esc(BIZ.phone ?? "")}.</p></noscript>`);
 }
 
-function visitBlock() {
-  return `<section class="wrap visit" id="visit">
-  <h2>Visit the store</h2>
-  <div class="visit-grid">
-    <address>
-      <strong>${esc(BIZ.trading_name)}</strong><br>
-      ${BIZ.address_lines.map(esc).join("<br>\n      ")}
-    </address>
-    <div>
-      ${BIZ.hours ? `<p><strong>Hours</strong><br>${esc(BIZ.hours)}</p>` : ""}
-      <p><strong>Contact</strong><br><a href="mailto:${esc(BIZ.email)}">${esc(BIZ.email)}</a>${BIZ.phone ? `<br><a href="tel:${esc(BIZ.phone.replace(/\s/g, ""))}">${esc(BIZ.phone)}</a>` : ""}</p>
-      <p class="visit-acts"><a class="btn btn-ghost" href="${esc(mapsUrl)}" target="_blank" rel="noopener">Directions in Google Maps</a>${waUrl() ? ` <a class="btn btn-wa" href="${esc(waUrl())}" target="_blank" rel="noopener">WhatsApp us</a>` : ""}</p>
-    </div>
-  </div>
+// Registration line, shown only once business.json carries the numbers.
+function regLine(lead = "") {
+  const bits = [BIZ.reg_no && `Reg. ${BIZ.reg_no}`, BIZ.vat_no && `VAT ${BIZ.vat_no}`].filter(Boolean);
+  return bits.length ? lead + esc(bits.join(" · ")) : "";
+}
+
+// Trust strip (Ian, 28 Nov): the few facts that say we are real, no paragraphs.
+// Not a walk-in store: Ballito is an office, stock moves to Pinetown.
+function trustStrip() {
+  const wa = waUrl("Hi, I'm looking for a part");
+  return `<section class="trust" aria-label="About China Truck Parts">
+  <ul class="wrap trust-in">
+    <li><strong>KZN based</strong><span>Delivery or collection by arrangement</span></li>
+    <li><strong>Live stock</strong><span>Stock on the drawings comes straight from our system</span></li>
+    <li><strong>${wa ? `<a href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp ${esc(BIZ.phone)}</a>` : `<a href="mailto:${esc(BIZ.email)}">${esc(BIZ.email)}</a>`}</strong><span>${esc(BIZ.hours ?? "")}</span></li>
+    <li><strong>${esc(BIZ.legal_name)}</strong><span>${regLine() || "Registered South African company"}</span></li>
+  </ul>
 </section>`;
 }
 
@@ -383,7 +380,7 @@ function catalogue({ parts }) {
   return page({
     path: "/parts/",
     title: "FAW JH6 parts catalogue",
-    description: `Browse ${parts.length} FAW JH6 truck parts: bumpers, doors, mirrors, lights, deflectors and more. See what is in stock in Ballito.`,
+    description: `Browse ${parts.length} FAW JH6 truck parts: bumpers, doors, mirrors, lights, deflectors and more. See what is in stock in KZN.`,
     body,
     scripts: ["/catalogue.js"],
   });
@@ -438,7 +435,7 @@ ${related.length ? `<section class="wrap related">
   return page({
     path: `/parts/${p.slug}/`,
     title: `${p.name} ${p.oem ? `(${p.oem})` : ""} for ${fit || "FAW"}`.replace(/\s+/g, " ").trim(),
-    description: `${p.name}${p.oem ? `, OEM ${p.oem}` : ""}${fit ? `, fits ${fit}` : ""}. ${AVAIL[p.availability].label} at China Truck Parts, Ballito.`,
+    description: `${p.name}${p.oem ? `, OEM ${p.oem}` : ""}${fit ? `, fits ${fit}` : ""}. ${AVAIL[p.availability].label} at China Truck Parts, KZN.`,
     body,
     jsonld,
     scripts: ["/img.js"],
