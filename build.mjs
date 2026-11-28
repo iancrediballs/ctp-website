@@ -145,7 +145,6 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
   <a class="brand" href="/" aria-label="${esc(BIZ.trading_name)} home"><img src="/brand/ctp_logo_light_v3.webp" alt="${esc(BIZ.trading_name)}" width="200" height="60"></a>
   <nav class="nav" aria-label="Main">
     <a href="/parts/"${path.startsWith("/parts") ? ' aria-current="page"' : ""}>Parts</a>
-    <a href="/visit/"${path === "/visit/" ? ' aria-current="page"' : ""}>Visit us</a>
     <a class="nav-signin" href="${esc(BIZ.app_url)}">Sign in</a>
     <a class="btn btn-red btn-sm" href="/join/">Join our list</a>
   </nav>
@@ -161,7 +160,7 @@ ${body}
     </div>
     <div>
       <p><a href="mailto:${esc(BIZ.email)}">${esc(BIZ.email)}</a>${BIZ.phone ? `<br><a href="tel:${esc(BIZ.phone.replace(/\s/g, ""))}">${esc(BIZ.phone)}</a>` : ""}</p>
-      <p><a href="/parts/">Parts catalogue</a><br><a href="/visit/">Visit us</a><br><a href="/join/">Join our list</a><br><a href="${esc(BIZ.app_url)}">Customer and staff sign-in</a></p>
+      <p><a href="/parts/">Parts catalogue</a><br><a href="/join/">Join our list</a><br><a href="${esc(BIZ.app_url)}">Customer and staff sign-in</a></p>
     </div>
     <div>
       <p><a href="/privacy/">Privacy notice (POPIA)</a><br><a href="/terms/">Website terms and disclaimer</a></p>
@@ -530,15 +529,6 @@ function joinPage() {
   });
 }
 
-function visitPage() {
-  return page({
-    path: "/visit/",
-    title: "Visit us in Shakas Head, Ballito",
-    description: `China Truck Parts, ${BIZ.address_lines.join(", ")}. Directions and contact details.`,
-    body: visitBlock(),
-  });
-}
-
 function unsubscribePage() {
   const body = `
 <section class="wrap narrow">
@@ -694,13 +684,12 @@ async function main() {
     }
   }
   write("join/index.html", joinPage());
-  write("visit/index.html", visitPage());
   write("privacy/index.html", privacyPage());
   write("terms/index.html", termsPage());
   write("unsubscribe/index.html", unsubscribePage());
   write("404.html", notFound());
 
-  const urls = ["/", "/parts/", ...truckUrls, "/join/", "/visit/", "/privacy/", "/terms/", ...cat.parts.map((p) => `/parts/${p.slug}/`)];
+  const urls = ["/", "/parts/", ...truckUrls, "/join/", "/privacy/", "/terms/", ...cat.parts.map((p) => `/parts/${p.slug}/`)];
   const lastmod = new Map(cat.parts.map((p) => [`/parts/${p.slug}/`, (p.updated_at ?? "").slice(0, 10)]));
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

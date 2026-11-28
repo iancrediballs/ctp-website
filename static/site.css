@@ -287,7 +287,6 @@ address { font-style: normal; font-size: 20px; line-height: 1.5; border-left: 4p
   .top { padding: 8px 16px; }
   .brand img { width: 112px; }
   .nav { gap: 12px; font-size: 15px; }
-  .nav a[href="/visit/"] { display: none; }
   .nav .btn-sm { padding: 0 12px; }
   .wrap { padding: 0 16px; }
   .hero { padding: 24px 16px 28px; gap: 12px; }
