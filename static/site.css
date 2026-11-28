@@ -73,7 +73,7 @@ h2::before {
   padding: 10px 20px; background: rgba(7, 9, 12, .94); border-bottom: 1px solid var(--line);
   backdrop-filter: blur(6px);
 }
-.brand img { display: block; width: 170px; height: auto; }
+.brand { display: block; }
 .nav { display: flex; align-items: center; gap: 22px; font: 600 18px/1 var(--head); letter-spacing: .04em; text-transform: uppercase; }
 .nav a { text-decoration: none; white-space: nowrap; }
 .nav a[aria-current] { color: #fff; box-shadow: 0 3px 0 var(--red); }
@@ -109,6 +109,10 @@ h2::before {
   background: var(--ink); border: 2px solid var(--line); border-radius: var(--radius);
   transition: border-color .15s, box-shadow .15s;
 }
+.truck.soon > div { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--ink); border: 2px dashed var(--line); border-radius: var(--radius); }
+.truck.soon .truck-art { opacity: .28; filter: grayscale(1); }
+.truck.soon .truck-make, .truck.soon .truck-model { color: var(--dim); border-color: var(--dim); }
+.truck.soon .truck-go { color: var(--dim); }
 .truck a:hover, .truck a:focus-visible { border-color: var(--red); box-shadow: var(--glow); }
 .truck-art { position: relative; display: block; padding: 22px 26px 8px; }
 .truck-art::before {
@@ -285,7 +289,7 @@ address { font-style: normal; font-size: 20px; line-height: 1.5; border-left: 4p
 @media (max-width: 640px) {
   body { font-size: 16px; }
   .top { padding: 8px 16px; }
-  .brand img { width: 112px; }
+  
   .nav { gap: 12px; font-size: 15px; }
   .nav .btn-sm { padding: 0 12px; }
   .wrap { padding: 0 16px; }
@@ -308,3 +312,20 @@ address { font-style: normal; font-size: 20px; line-height: 1.5; border-left: 4p
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
 }
+
+/* header logo: the app's animated mark (app/src/mobile/mobile.css .mb-brand).
+   The truck parks, drives off left, comes back in from the right. */
+.brand-logo { position: relative; display: block; height: 52px; width: 173px; }
+.brand-body, .brand-truck { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left center; }
+.brand-body { z-index: 1; }
+.brand-truck { z-index: 0; animation: ctp-drive 19s linear infinite; will-change: transform; }
+@keyframes ctp-drive {
+  0%, 82% { transform: translateX(0); animation-timing-function: cubic-bezier(.5, 0, .9, .35); }
+  89% { transform: translateX(-140vw); animation-timing-function: step-end; }
+  91% { transform: translateX(140vw); }
+  92% { transform: translateX(140vw); animation-timing-function: cubic-bezier(.15, .7, .3, 1); }
+  100% { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) { .brand-truck { animation: none; } }
+@media (max-width: 640px) { .brand-logo { height: 36px; width: 120px; } }
+html, body { overflow-x: clip; }

@@ -142,7 +142,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
-  <a class="brand" href="/" aria-label="${esc(BIZ.trading_name)} home"><img src="/brand/ctp_logo_light_v3.webp" alt="${esc(BIZ.trading_name)}" width="200" height="60"></a>
+  <a class="brand" href="/" aria-label="${esc(BIZ.trading_name)} home"><span class="brand-logo" role="img" aria-label="${esc(BIZ.trading_name)}"><img class="brand-body" src="/brand/ctp_logo_body_v3.webp" alt="" width="300" height="90"><img class="brand-truck" src="/brand/ctp_truck_v3.webp" alt="" width="300" height="90"></span></a>
   <nav class="nav" aria-label="Main">
     <a href="/parts/"${path.startsWith("/parts") ? ' aria-current="page"' : ""}>Parts</a>
     <a class="nav-signin" href="${esc(BIZ.app_url)}">Sign in</a>
@@ -208,6 +208,19 @@ const truckTile = (t) => `<li class="truck">
   </a>
 </li>`;
 
+// Placeholder tiles (Ian, 28 Nov): trucks we will stock, shown as coming soon.
+const SOON = JSON.parse(readFileSync(join(ROOT, "trucks.json"), "utf8")).coming_soon ?? [];
+const soonTile = (t) => `<li class="truck soon" aria-label="${esc(t.make + " " + t.model)}: coming soon">
+  <div>
+    <span class="truck-art"><img src="/brand/truck_line.webp" alt="" width="560" height="480" loading="lazy"></span>
+    <span class="truck-bar">
+      <span class="truck-make">${esc(t.make)}</span>
+      <span class="truck-model">${esc(t.model)}</span>
+      <span class="truck-go">Coming soon</span>
+    </span>
+  </div>
+</li>`;
+
 function home({ parts, sections }) {
   const n = { in_stock: 0 };
   for (const p of parts) if (p.availability === "in_stock") n.in_stock++;
@@ -234,6 +247,7 @@ function home({ parts, sections }) {
     <h2>Choose your truck</h2>
     <ul class="trucks">
       ${trucks.map(truckTile).join("\n      ")}
+      ${SOON.map(soonTile).join("\n      ")}
     </ul>
     <p><a class="more" href="/parts/">Or browse all ${parts.length} parts</a></p>
   </div>
