@@ -10,9 +10,12 @@ Static site, zero dependencies. `node build.mjs` writes `dist/`.
 - Business details: `business.json` (phone, WhatsApp and hours render only when set).
 
 Trucks: `trucks.json` lists the makes and models on the home page. Each one
-leads to `/trucks/<slug>/` (section tiles, as in the CTP app) and then to one
-page per section drawing with clickable hotspots. A truck only shows once its
-section drawings in CTP Core carry that make and model. To add JH7 or C7, add
+leads to `/trucks/<slug>/`, which is the CTP Core app itself (Home section
+tiles, Find, drawings with hotspots and the parts list), without prices,
+requests or logins. Its bundle is `static/app/` + `app-shell.html`, made by
+`server/publish_public_app.sh` in the ctpcore repo; rerun that after app
+changes. Data comes from the `public-fixture` edge function. A truck only
+shows once its section drawings in CTP Core carry that make and model. To add JH7 or C7, add
 an entry (photo and logo go in `static/brand/`) and redeploy.
 
 Local preview with a saved catalogue:

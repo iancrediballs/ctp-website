@@ -97,9 +97,10 @@ async function loadSections(raw, parts) {
     const d = s.diagram && s.diagram.image ? s.diagram : null;
     const hotspots = d && Array.isArray(d.hotspots)
       ? d.hotspots.filter((h) => bySku.has(h.sku) && Number.isFinite(+h.x) && Number.isFinite(+h.y))
-        .map((h) => ({ x: +h.x, y: +h.y, item: h.item == null ? null : String(h.item), part: bySku.get(h.sku) }))
+        .map((h) => ({ x: +h.x, y: +h.y, item: h.item == null ? null : String(h.item), pid: Number.isInteger(h.pid) ? h.pid : null, part: bySku.get(h.sku) }))
       : [];
     out.push({
+      key: /^[A-Za-z0-9_-]+$/.test(String(s.key ?? "")) ? String(s.key) : null,
       code: String(s.code ?? ""),
       name,
       slug: slug(name),
@@ -301,61 +302,29 @@ ${visitBlock()}
   });
 }
 
-const secHref = (t, sec) => sec.diagram ? `/trucks/${t.slug}/${sec.slug}/` : `/parts/?cat=${encodeURIComponent(sec.name)}`;
-
+// The truck page IS the CTP Core app (its real Home, Find and drawing screens),
+// built by ctpcore/server/publish_public_app.sh into app-shell.html +
+// static/app/. One copy per truck, scoped by data-make / data-model.
+const SHELL = existsSync(join(ROOT, "app-shell.html")) ? readFileSync(join(ROOT, "app-shell.html"), "utf8") : null;
 function truckPage(t) {
-  const body = `
-<nav class="wrap crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / ${esc(t.title)}</nav>
-<section class="wrap cat-head">
-  <h1>${esc(t.title)} parts</h1>
-  <p class="lede">Tap the part of the truck you need. Each section opens the parts drawing: tap a number to see the part and whether it is in stock.</p>
-</section>
-<section class="wrap">
-  <ul class="secs">
-    ${t.sections.filter((s) => s.parts.length).map((s) => `<li class="sec"><a href="${secHref(t, s)}">
-      ${s.locator ? `<img class="sec-img" src="${esc(s.locator)}" alt="" width="540" height="440" loading="lazy">`
-        : s.diagram ? `<img class="sec-img dgm" src="${esc(s.diagram.image)}" alt="" width="540" height="440" loading="lazy">`
-        : `<span class="sec-img sec-none" aria-hidden="true">${esc(s.name)}</span>`}
-      <span class="sec-bar"><span class="sec-name">${esc(s.name)}</span><span class="sec-n">${s.parts.length} part${s.parts.length === 1 ? "" : "s"}</span></span>
-    </a></li>`).join("\n    ")}
-  </ul>
-</section>`;
-  return page({
-    path: `/trucks/${t.slug}/`,
-    title: `${t.title} parts by section`,
-    description: `${t.title} truck parts by section: bumper, doors, mirrors, lights, deflectors and more, with parts drawings. In stock in KZN.`,
-    body,
-  });
-}
-
-function sectionPage(t, sec) {
-  const d = sec.diagram;
-  const body = `
-<nav class="wrap crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/trucks/${t.slug}/">${esc(t.title)}</a> / ${esc(sec.name)}</nav>
-<section class="wrap cat-head">
-  <h1>${esc(t.title)} ${esc(sec.name)}</h1>
-  <p class="lede">Tap a number on the drawing to open that part.</p>
-</section>
-<section class="wrap">
-  <div class="dg" style="aspect-ratio:${d.w}/${d.h}">
-    <img class="dg-img" src="${esc(d.image)}" alt="${esc(sec.name)} parts drawing" width="${d.w}" height="${d.h}">
-    ${d.hotspots.map((h) => `<a class="dg-mk ${h.part.availability}" href="/parts/${h.part.slug}/" style="left:${(h.x / d.w * 100).toFixed(3)}%;top:${(h.y / d.h * 100).toFixed(3)}%" title="${esc((h.item ? "#" + h.item + " " : "") + h.part.name + " - " + AVAIL[h.part.availability].label)}" aria-label="${esc((h.item ? "Item " + h.item + ": " : "") + h.part.name)}">${esc(h.item ?? "•")}</a>`).join("\n    ")}
-  </div>
-  <p class="dg-key"><span class="k in_stock"></span>In stock <span class="k back_order"></span>On back order <span class="k ask"></span>Ask us</p>
-</section>
-<section class="wrap related">
-  <h2>${esc(sec.name)} parts</h2>
-  <ul class="grid">
-    ${sec.parts.map((r) => `<li class="card"><a href="/parts/${r.slug}/">${img(r, "card-img", 300, 300)}<span class="card-body"><span class="card-name">${esc(r.name)}</span><span class="card-pn">${esc(r.oem || r.sku)}</span>${badge(r)}</span></a></li>`).join("\n    ")}
-  </ul>
-</section>`;
-  return page({
-    path: `/trucks/${t.slug}/${sec.slug}/`,
-    title: `${t.title} ${sec.name} parts drawing`,
-    description: `${t.title} ${sec.name}: ${sec.parts.length} parts on an exploded drawing. Tap a part to see if it is in stock at China Truck Parts, KZN.`,
-    body,
-    scripts: ["/img.js"],
-  });
+  if (!SHELL) throw new Error("app-shell.html missing: run ctpcore/server/publish_public_app.sh");
+  const url = `${BIZ.site_url}/trucks/${t.slug}/`;
+  const title = `${t.title} parts by section | ${BIZ.trading_name}`;
+  const description = `${t.title} truck parts by section with exploded parts drawings: tap a number to see the part and whether it is in stock. China Truck Parts, KZN.`;
+  const head = `<title>${esc(title)}</title>
+    <meta name="description" content="${esc(description)}">
+    <link rel="canonical" href="${esc(url)}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="${esc(title)}">
+    <meta property="og:description" content="${esc(description)}">
+    <meta property="og:url" content="${esc(url)}">
+    <link rel="icon" href="/brand/icon-192.png">`;
+  return SHELL
+    .replace(/data-make="[^"]*"/, `data-make="${esc(t.make)}"`)
+    .replace(/data-model="[^"]*"/, `data-model="${esc(t.model)}"`)
+    .replace(/<title>[^<]*<\/title>/, head)
+    .replace('<div id="root"></div>', `<div id="root"></div>
+    <noscript><p>The ${esc(t.title)} parts drawings need JavaScript. <a href="/parts/">Browse the parts list</a> or WhatsApp us on ${esc(BIZ.phone ?? "")}.</p></noscript>`);
 }
 
 function visitBlock() {
@@ -673,7 +642,12 @@ async function main() {
   for (const t of liveTrucks(cat.sections)) {
     for (const sec of t.sections) {
       if (!sec.diagram || !sec.model) continue;
-      for (const h of sec.diagram.hotspots) h.part.drawing ??= { href: `/trucks/${t.slug}/${sec.slug}/`, label: `${t.title} ${sec.name}` };
+      for (const h of sec.diagram.hotspots) {
+        h.part.drawing ??= {
+          href: `/trucks/${t.slug}/` + (sec.key ? `#dg=${sec.key}` + (h.pid ? `&part=${h.pid}` : "") : ""),
+          label: `${t.title} ${sec.name}`,
+        };
+      }
     }
   }
   write("index.html", home(cat));
@@ -691,11 +665,6 @@ async function main() {
   for (const t of liveTrucks(cat.sections)) {
     write(`trucks/${t.slug}/index.html`, truckPage(t));
     truckUrls.push(`/trucks/${t.slug}/`);
-    for (const sec of t.sections) {
-      if (!sec.diagram || !sec.model) continue;
-      write(`trucks/${t.slug}/${sec.slug}/index.html`, sectionPage(t, sec));
-      truckUrls.push(`/trucks/${t.slug}/${sec.slug}/`);
-    }
   }
   write("join/index.html", joinPage());
   write("privacy/index.html", privacyPage());
