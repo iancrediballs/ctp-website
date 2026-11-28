@@ -1,0 +1,13 @@
+{
+  "_readme": "One entry per make and model shown on the home page. A truck appears only when the catalogue has sections whose drawing carries the same make and model (diagram.make / diagram.model in CTP Core). image and logo are paths under static/ (or full URLs); logo null shows the make as text.",
+  "trucks": [
+    {
+      "make": "FAW",
+      "model": "JH6",
+      "slug": "faw-jh6",
+      "image": "/brand/truck_line.webp",
+      "logo": null,
+      "blurb": "Cab, body, lighting and trim"
+    }
+  ]
+}

@@ -9,6 +9,12 @@ Static site, zero dependencies. `node build.mjs` writes `dist/`.
 - The edge functions and SQL live in `iancrediballs/ctpcore` (`server/edge/`, `server/`).
 - Business details: `business.json` (phone, WhatsApp and hours render only when set).
 
+Trucks: `trucks.json` lists the makes and models on the home page. Each one
+leads to `/trucks/<slug>/` (section tiles, as in the CTP app) and then to one
+page per section drawing with clickable hotspots. A truck only shows once its
+section drawings in CTP Core carry that make and model. To add JH7 or C7, add
+an entry (photo and logo go in `static/brand/`) and redeploy.
+
 Local preview with a saved catalogue:
 
     CATALOGUE_FILE=catalogue.json node build.mjs && python3 -m http.server -d dist 4173

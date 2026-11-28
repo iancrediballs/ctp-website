@@ -100,20 +100,62 @@ h2::before {
 }
 .search input:focus { border-color: var(--red); outline: none; box-shadow: var(--glow); }
 .search .btn { height: 56px; }
-.tally { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 26px; padding: 0; margin: 0; color: var(--dim); }
-.tally b { font: 800 26px/1 var(--head); color: var(--go); margin-right: 4px; }
-.tally li:nth-child(2) b { color: var(--amber); }
 
-/* category list */
+/* trucks (home): one big tile per make and model */
 .band { background: var(--steel); border-block: 1px solid var(--line); padding: 48px 0; }
-.cats { list-style: none; margin: 18px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 28px; }
-.cats a {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-  padding: 13px 2px; border-bottom: 1px solid var(--line); text-decoration: none;
-  font: 700 22px/1.1 var(--head); text-transform: uppercase; letter-spacing: .02em;
+.trucks { list-style: none; margin: 20px 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.truck a {
+  display: flex; flex-direction: column; height: 100%; text-decoration: none; overflow: hidden;
+  background: var(--ink); border: 2px solid var(--line); border-radius: var(--radius);
+  transition: border-color .15s, box-shadow .15s;
 }
-.cats a:hover { color: #fff; border-bottom-color: var(--red); }
-.cats b { font: 600 17px var(--body); color: var(--dim); }
+.truck a:hover, .truck a:focus-visible { border-color: var(--red); box-shadow: var(--glow); }
+.truck-art { position: relative; display: block; padding: 22px 26px 8px; }
+.truck-art::before {
+  content: ""; position: absolute; inset: 14% 8% 10% 40%;
+  background: linear-gradient(90deg, var(--red) 0 34%, transparent 34% 52%, var(--slash) 52% 86%, transparent 86%);
+  transform: skewX(-24deg); opacity: .85;
+}
+.truck-art img { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 0 8px rgba(255, 255, 255, .22)); }
+.truck-bar { display: flex; align-items: center; gap: 14px; padding: 14px 18px 16px; border-top: 1px solid var(--line); }
+.truck-make {
+  font: 800 30px/1 var(--head); letter-spacing: .06em; color: #fff;
+  padding: 6px 12px 4px; border: 2px solid #fff; border-radius: 6px;
+}
+.truck-logo { height: 44px; width: auto; }
+.truck-model { font: 800 34px/1 var(--head); text-transform: uppercase; color: #fff; }
+.truck-go { margin-left: auto; font: 700 16px var(--head); text-transform: uppercase; letter-spacing: .04em; color: var(--amber); }
+
+/* sections (truck page): big image buttons, like the CTP app */
+.secs { list-style: none; padding: 0; margin: 0 0 56px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.sec a { display: flex; flex-direction: column; height: 100%; text-decoration: none; overflow: hidden; background: var(--steel); border: 1.5px solid var(--line); border-radius: var(--radius); }
+.sec a:hover, .sec a:focus-visible { border-color: var(--red); }
+.sec-img { display: block; width: 100%; aspect-ratio: 1080/880; height: auto; object-fit: contain; padding: 4px; background: transparent; }
+.sec-img.dgm { background: #fff; }
+.sec-none { display: grid; place-items: center; font: 800 22px var(--head); text-transform: uppercase; color: var(--slash); }
+.sec-bar { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px 12px; }
+.sec-name { font: 700 20px/1.15 var(--head); text-transform: uppercase; color: var(--chalk); }
+.sec a:hover .sec-name { color: #fff; }
+.sec-n { font: 700 13px var(--body); text-transform: uppercase; letter-spacing: .05em; color: var(--amber); }
+
+/* drawing with hotspots (section page) */
+.dg { position: relative; width: 100%; max-width: 1100px; background: #fff; border-radius: var(--radius); overflow: hidden; }
+.dg-img { display: block; width: 100%; height: 100%; }
+.dg-mk {
+  position: absolute; transform: translate(-50%, -50%);
+  min-width: 30px; height: 30px; padding: 0 5px; border-radius: 15px;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 14px/1 var(--body); color: #fff; text-decoration: none;
+  background: rgba(49, 208, 124, .9); border: 2.5px solid #0b3d22; box-shadow: 0 0 0 2px rgba(255, 255, 255, .8);
+  transition: transform .12s, box-shadow .12s;
+}
+.dg-mk.back_order { background: rgba(255, 138, 31, .95); border-color: #5a2c00; }
+.dg-mk.ask { background: rgba(110, 118, 128, .95); border-color: #2a2e33; }
+.dg-mk:hover, .dg-mk:focus-visible { transform: translate(-50%, -50%) scale(1.18); box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgba(227, 33, 43, .55); z-index: 2; outline: none; }
+.dg-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--dim); font-size: 15px; margin: 12px 0 8px; }
+.dg-key .k { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: -8px; background: var(--go); }
+.dg-key .k.back_order { background: var(--amber); }
+.dg-key .k.ask { background: #6e7680; }
 .more { font-weight: 600; }
 
 /* steps */
@@ -232,6 +274,7 @@ address { font-style: normal; font-size: 20px; line-height: 1.5; border-left: 4p
 .foot a { color: var(--chalk); }
 .foot img { opacity: .9; }
 
+@media (max-width: 1000px) { .secs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; padding-top: 32px; }
   .hero-art { order: -1; max-width: 360px; }
@@ -256,6 +299,12 @@ address { font-style: normal; font-size: 20px; line-height: 1.5; border-left: 4p
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .card-name { font-size: 16px; }
   .card-body { padding: 10px; }
+  .secs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .sec-name { font-size: 17px; }
+  .trucks { grid-template-columns: 1fr; }
+  .truck-make { font-size: 24px; }
+  .truck-model { font-size: 28px; }
+  .dg-mk { min-width: 22px; height: 22px; font-size: 11px; border-width: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }

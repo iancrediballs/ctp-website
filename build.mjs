@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUT = join(ROOT, "dist");
 const BIZ = JSON.parse(readFileSync(join(ROOT, "business.json"), "utf8"));
+const TRUCKS = JSON.parse(readFileSync(join(ROOT, "trucks.json"), "utf8")).trucks;
 const FUNCTIONS = "https://hkzmydowyiajkbakxfkj.supabase.co/functions/v1";
 const CATALOGUE_URL = process.env.CATALOGUE_URL ?? `${FUNCTIONS}/public-catalogue`;
 const SIGNUP_URL = `${FUNCTIONS}/contact-signup`;
@@ -73,7 +74,43 @@ async function loadCatalogue() {
     p.slug = s;
     if (!AVAIL[p.availability]) p.availability = "ask";
   }
-  return { parts, generated_at: data.generated_at ?? new Date().toISOString() };
+  const sections = await loadSections(data.sections, parts);
+  return { parts, sections, generated_at: data.generated_at ?? new Date().toISOString() };
+}
+
+// Sections with their drawing and hotspots, whitelisted the same way. A hotspot
+// survives only if its SKU is a part on this site. A locator tile that does not
+// exist in the bucket (a new section nobody has drawn yet) is dropped at build
+// time so the page never shows a broken image.
+async function loadSections(raw, parts) {
+  if (!Array.isArray(raw)) return [];
+  const bySku = new Map(parts.map((p) => [p.sku, p]));
+  const exists = async (url) => {
+    if (!url) return false;
+    if (process.env.CATALOGUE_FILE) return true;
+    try { return (await fetch(url, { method: "HEAD" })).ok; } catch { return false; }
+  };
+  const out = [];
+  for (const s of raw) {
+    const name = String(s.name ?? "").trim();
+    if (!name) continue;
+    const d = s.diagram && s.diagram.image ? s.diagram : null;
+    const hotspots = d && Array.isArray(d.hotspots)
+      ? d.hotspots.filter((h) => bySku.has(h.sku) && Number.isFinite(+h.x) && Number.isFinite(+h.y))
+        .map((h) => ({ x: +h.x, y: +h.y, item: h.item == null ? null : String(h.item), part: bySku.get(h.sku) }))
+      : [];
+    out.push({
+      code: String(s.code ?? ""),
+      name,
+      slug: slug(name),
+      make: s.make ?? null,
+      model: s.model ?? null,
+      locator: (await exists(s.locator)) ? s.locator : null,
+      diagram: d && +d.w > 0 && +d.h > 0 ? { image: d.image, w: +d.w, h: +d.h, hotspots } : null,
+      parts: parts.filter((p) => p.category === name),
+    });
+  }
+  return out;
 }
 
 // ------------------------------------------------------------------ layout
@@ -151,28 +188,42 @@ const img = (p, cls, w, h, eager = false) => p.image
 const fitLine = (p) => [p.make, p.model].filter(Boolean).join(" ");
 
 // ------------------------------------------------------------------ pages
-function home({ parts }) {
-  const n = { in_stock: 0, back_order: 0 };
-  for (const p of parts) if (n[p.availability] != null) n[p.availability]++;
-  const cats = new Map();
-  for (const p of parts) if (p.category) cats.set(p.category, (cats.get(p.category) ?? 0) + 1);
-  const catList = [...cats.entries()].sort((a, b) => b[1] - a[1]);
+// Trucks that have at least one drawn section in the catalogue.
+function liveTrucks(sections) {
+  return TRUCKS.map((t) => ({
+    ...t,
+    title: `${t.make} ${t.model}`,
+    sections: sections.filter((s) => s.make === t.make && s.model === t.model)
+      .concat(sections.filter((s) => !s.model)),   // undrawn sections (Other parts) show under every truck
+  })).filter((t) => t.sections.some((s) => s.model));
+}
+
+const truckTile = (t) => `<li class="truck">
+  <a href="/trucks/${t.slug}/">
+    <span class="truck-art"><img src="${esc(t.image)}" alt="${esc(t.title)}" width="560" height="480" loading="lazy"></span>
+    <span class="truck-bar">
+      ${t.logo ? `<img class="truck-logo" src="${esc(t.logo)}" alt="${esc(t.make)}" height="44">` : `<span class="truck-make">${esc(t.make)}</span>`}
+      <span class="truck-model">${esc(t.model)}</span>
+      <span class="truck-go">${t.sections.filter((x) => x.model).length} sections &rarr;</span>
+    </span>
+  </a>
+</li>`;
+
+function home({ parts, sections }) {
+  const n = { in_stock: 0 };
+  for (const p of parts) if (p.availability === "in_stock") n.in_stock++;
+  const trucks = liveTrucks(sections);
 
   const body = `
 <section class="hero">
   <div class="hero-copy">
-    <h1>FAW JH6 parts, on the shelf in Ballito.</h1>
-    <p class="lede">Cab, body, lighting and trim parts for FAW JH6 trucks. Search by part name or OEM number, see what is in stock, then come in or ask us for a quote.</p>
+    <h1>FAW JH6 parts, on the shelf in KZN.</h1>
+    <p class="lede">Cab, body, lighting and trim parts for FAW JH6 trucks. Pick your truck, tap the part on the drawing, see what is in stock, then come in or ask us for a quote.</p>
     <form class="search" action="/parts/" method="get" role="search">
       <label for="q" class="sr">Search parts</label>
       <input id="q" name="q" type="search" placeholder="Bumper, mirror, 8406010…" autocomplete="off">
       <button class="btn btn-red" type="submit">Search parts</button>
     </form>
-    <ul class="tally" aria-label="Stock today">
-      <li><b>${n.in_stock}</b> parts in stock</li>
-      <li><b>${n.back_order}</b> on back order</li>
-      <li>JH7 and Sinotruk C7 coming</li>
-    </ul>
   </div>
   <div class="hero-art" aria-hidden="true">
     <img src="/brand/truck_line.webp" alt="" width="560" height="480">
@@ -181,11 +232,11 @@ function home({ parts }) {
 
 <section class="band">
   <div class="wrap">
-    <h2>Shop by part of the truck</h2>
-    <ul class="cats">
-      ${catList.map(([c, k]) => `<li><a href="/parts/?cat=${encodeURIComponent(c)}"><span>${esc(c)}</span><b>${k}</b></a></li>`).join("\n      ")}
+    <h2>Choose your truck</h2>
+    <ul class="trucks">
+      ${trucks.map(truckTile).join("\n      ")}
     </ul>
-    <p><a class="more" href="/parts/">See all ${parts.length} parts</a></p>
+    <p><a class="more" href="/parts/">Or browse all ${parts.length} parts</a></p>
   </div>
 </section>
 
@@ -234,6 +285,63 @@ ${visitBlock()}
     description: `FAW JH6 truck parts in stock at Shakas Head, Ballito. ${n.in_stock} parts on the shelf. Search by name or OEM number and ask for a quote.`,
     body,
     jsonld,
+  });
+}
+
+const secHref = (t, sec) => sec.diagram ? `/trucks/${t.slug}/${sec.slug}/` : `/parts/?cat=${encodeURIComponent(sec.name)}`;
+
+function truckPage(t) {
+  const body = `
+<nav class="wrap crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / ${esc(t.title)}</nav>
+<section class="wrap cat-head">
+  <h1>${esc(t.title)} parts</h1>
+  <p class="lede">Tap the part of the truck you need. Each section opens the parts drawing: tap a number to see the part and whether it is in stock.</p>
+</section>
+<section class="wrap">
+  <ul class="secs">
+    ${t.sections.filter((s) => s.parts.length).map((s) => `<li class="sec"><a href="${secHref(t, s)}">
+      ${s.locator ? `<img class="sec-img" src="${esc(s.locator)}" alt="" width="540" height="440" loading="lazy">`
+        : s.diagram ? `<img class="sec-img dgm" src="${esc(s.diagram.image)}" alt="" width="540" height="440" loading="lazy">`
+        : `<span class="sec-img sec-none" aria-hidden="true">${esc(s.name)}</span>`}
+      <span class="sec-bar"><span class="sec-name">${esc(s.name)}</span><span class="sec-n">${s.parts.length} part${s.parts.length === 1 ? "" : "s"}</span></span>
+    </a></li>`).join("\n    ")}
+  </ul>
+</section>`;
+  return page({
+    path: `/trucks/${t.slug}/`,
+    title: `${t.title} parts by section`,
+    description: `${t.title} truck parts by section: bumper, doors, mirrors, lights, deflectors and more, with parts drawings. In stock in KZN.`,
+    body,
+  });
+}
+
+function sectionPage(t, sec) {
+  const d = sec.diagram;
+  const body = `
+<nav class="wrap crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/trucks/${t.slug}/">${esc(t.title)}</a> / ${esc(sec.name)}</nav>
+<section class="wrap cat-head">
+  <h1>${esc(t.title)} ${esc(sec.name)}</h1>
+  <p class="lede">Tap a number on the drawing to open that part.</p>
+</section>
+<section class="wrap">
+  <div class="dg" style="aspect-ratio:${d.w}/${d.h}">
+    <img class="dg-img" src="${esc(d.image)}" alt="${esc(sec.name)} parts drawing" width="${d.w}" height="${d.h}">
+    ${d.hotspots.map((h) => `<a class="dg-mk ${h.part.availability}" href="/parts/${h.part.slug}/" style="left:${(h.x / d.w * 100).toFixed(3)}%;top:${(h.y / d.h * 100).toFixed(3)}%" title="${esc((h.item ? "#" + h.item + " " : "") + h.part.name + " - " + AVAIL[h.part.availability].label)}" aria-label="${esc((h.item ? "Item " + h.item + ": " : "") + h.part.name)}">${esc(h.item ?? "•")}</a>`).join("\n    ")}
+  </div>
+  <p class="dg-key"><span class="k in_stock"></span>In stock <span class="k back_order"></span>On back order <span class="k ask"></span>Ask us</p>
+</section>
+<section class="wrap related">
+  <h2>${esc(sec.name)} parts</h2>
+  <ul class="grid">
+    ${sec.parts.map((r) => `<li class="card"><a href="/parts/${r.slug}/">${img(r, "card-img", 300, 300)}<span class="card-body"><span class="card-name">${esc(r.name)}</span><span class="card-pn">${esc(r.oem || r.sku)}</span>${badge(r)}</span></a></li>`).join("\n    ")}
+  </ul>
+</section>`;
+  return page({
+    path: `/trucks/${t.slug}/${sec.slug}/`,
+    title: `${t.title} ${sec.name} parts drawing`,
+    description: `${t.title} ${sec.name}: ${sec.parts.length} parts on an exploded drawing. Tap a part to see if it is in stock at China Truck Parts, KZN.`,
+    body,
+    scripts: ["/img.js"],
   });
 }
 
@@ -324,6 +432,7 @@ function partPage(p, related) {
       <a class="btn btn-red btn-lg" href="/join/?part=${encodeURIComponent(p.sku)}">Ask for a price</a>
       ${waUrl(ask) ? `<a class="btn btn-wa btn-lg" href="${esc(waUrl(ask))}" target="_blank" rel="noopener">WhatsApp us</a>` : `<a class="btn btn-ghost btn-lg" href="mailto:${esc(BIZ.email)}?subject=${encodeURIComponent("Price: " + (p.oem || p.sku))}&body=${encodeURIComponent(ask)}">Email us</a>`}
     </div>
+    ${p.drawing ? `<p><a class="more" href="${p.drawing.href}">See it on the ${esc(p.drawing.label)} drawing</a></p>` : ""}
     <p class="fine">Check the OEM number against your old part before you buy. Availability changes during the day; ask us to confirm.</p>
   </div>
 </article>
@@ -556,6 +665,13 @@ async function main() {
   mkdirSync(OUT, { recursive: true });
   cpSync(join(ROOT, "static"), OUT, { recursive: true });
 
+  // Each part on a drawing links back to it from its own page.
+  for (const t of liveTrucks(cat.sections)) {
+    for (const sec of t.sections) {
+      if (!sec.diagram || !sec.model) continue;
+      for (const h of sec.diagram.hotspots) h.part.drawing ??= { href: `/trucks/${t.slug}/${sec.slug}/`, label: `${t.title} ${sec.name}` };
+    }
+  }
   write("index.html", home(cat));
   write("parts/index.html", catalogue(cat));
   const byCat = new Map();
@@ -567,6 +683,16 @@ async function main() {
     const related = (byCat.get(p.category) ?? []).filter((r) => r !== p && p.category).slice(0, 4);
     write(`parts/${p.slug}/index.html`, partPage(p, related));
   }
+  const truckUrls = [];
+  for (const t of liveTrucks(cat.sections)) {
+    write(`trucks/${t.slug}/index.html`, truckPage(t));
+    truckUrls.push(`/trucks/${t.slug}/`);
+    for (const sec of t.sections) {
+      if (!sec.diagram || !sec.model) continue;
+      write(`trucks/${t.slug}/${sec.slug}/index.html`, sectionPage(t, sec));
+      truckUrls.push(`/trucks/${t.slug}/${sec.slug}/`);
+    }
+  }
   write("join/index.html", joinPage());
   write("visit/index.html", visitPage());
   write("privacy/index.html", privacyPage());
@@ -574,7 +700,7 @@ async function main() {
   write("unsubscribe/index.html", unsubscribePage());
   write("404.html", notFound());
 
-  const urls = ["/", "/parts/", "/join/", "/visit/", "/privacy/", "/terms/", ...cat.parts.map((p) => `/parts/${p.slug}/`)];
+  const urls = ["/", "/parts/", ...truckUrls, "/join/", "/visit/", "/privacy/", "/terms/", ...cat.parts.map((p) => `/parts/${p.slug}/`)];
   const lastmod = new Map(cat.parts.map((p) => [`/parts/${p.slug}/`, (p.updated_at ?? "").slice(0, 10)]));
   write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
