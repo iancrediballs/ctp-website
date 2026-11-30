@@ -146,7 +146,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
   <nav class="nav" aria-label="Main">
     <a href="/parts/"${path.startsWith("/parts") ? ' aria-current="page"' : ""}>Parts</a>
     <a class="nav-signin" href="${esc(BIZ.app_url)}">Sign in</a>
-    <a class="btn btn-red btn-sm" href="/join/">Join our list</a>
+    <a class="btn btn-red btn-sm" href="/join/">Sign up</a>
   </nav>
 </header>
 <main id="main">
@@ -160,7 +160,7 @@ ${body}
     </div>
     <div>
       <p><a href="mailto:${esc(BIZ.email)}">${esc(BIZ.email)}</a>${BIZ.phone ? `<br><a href="tel:${esc(BIZ.phone.replace(/\s/g, ""))}">${esc(BIZ.phone)}</a>` : ""}</p>
-      <p><a href="/parts/">Parts catalogue</a><br><a href="/join/">Join our list</a><br><a href="${esc(BIZ.app_url)}">Customer and staff sign-in</a></p>
+      <p><a href="/parts/">Parts catalogue</a><br><a href="/join/">Sign up</a><br><a href="${esc(BIZ.app_url)}">Customer and staff sign-in</a></p>
     </div>
     <div>
       <p><a href="/privacy/">Privacy notice (POPIA)</a><br><a href="/terms/">Website terms and disclaimer</a></p>
@@ -269,9 +269,9 @@ ${trustStrip()}
   <div class="wrap join-in">
     <div>
       <h2>Hear when your parts land</h2>
-      <p>Join our list and we will let you know about new stock, back-order arrivals and specials by email or WhatsApp. Leave any time.</p>
+      <p>Sign up and we will let you know about new stock, back-order arrivals and specials by email or WhatsApp. Leave any time.</p>
     </div>
-    <a class="btn btn-red btn-lg" href="/join/">Join our list</a>
+    <a class="btn btn-red btn-lg" href="/join/">Sign up</a>
   </div>
 </section>
 
@@ -446,8 +446,8 @@ ${related.length ? `<section class="wrap related">
 function joinPage() {
   const body = `
 <section class="wrap narrow">
-  <h1>Join our list</h1>
-  <p class="lede">Tell us who you are and what you drive. We will let you know when parts land and answer any price questions. No account or password needed.</p>
+  <h1>Sign up</h1>
+  <p class="lede">Register for stock alerts and quick quotes, and ask for access to our parts app. Tell us who you are and what you drive, and we will be in touch. No password needed.</p>
   <form class="join" id="join" novalidate data-endpoint="${esc(SIGNUP_URL)}" data-version="${CONSENT_VERSION}">
     <div class="row">
       <label for="j-name">Name</label>
@@ -493,7 +493,7 @@ function joinPage() {
     <label class="tick req"><input type="checkbox" name="privacy_ack" required> <span>I have read the <a href="/privacy/" target="_blank">privacy notice</a> and agree that China Truck Parts may keep these details to answer me.</span></label>
 
     <p class="form-err" id="j-err" role="alert" hidden></p>
-    <button class="btn btn-red btn-lg" type="submit">Join the list</button>
+    <button class="btn btn-red btn-lg" type="submit">Sign up</button>
   </form>
   <div class="done" id="j-done" hidden tabindex="-1">
     <h2>You're on the list</h2>
@@ -503,7 +503,7 @@ function joinPage() {
 </section>`;
   return page({
     path: "/join/",
-    title: "Join our list",
+    title: "Sign up",
     description: "Get email or WhatsApp updates from China Truck Parts when FAW parts land, and ask for a price.",
     body,
     scripts: ["/join.js"],
@@ -536,7 +536,7 @@ function privacyPage() {
 
   <h2>What we collect</h2>
   <ul>
-    <li><strong>When you join our list:</strong> your name, email address and/or mobile number, and if you choose to give them, your company, the trucks you run, the parts you are looking for and how you heard about us.</li>
+    <li><strong>When you sign up:</strong> your name, email address and/or mobile number, and if you choose to give them, your company, the trucks you run, the parts you are looking for and how you heard about us.</li>
     <li><strong>Your contact choices:</strong> whether you agreed to email and/or WhatsApp updates, the wording you agreed to, and when.</li>
     <li><strong>Abuse protection:</strong> a one-way scrambled code made from your internet address, used only to limit repeated sign-ups. We do not store the address itself.</li>
     <li><strong>Account customers</strong> who sign in to the CTP app: the details needed to run your account, quotes and orders.</li>

@@ -439,3 +439,51 @@ a:hover { color: var(--red); }
 .truck a:hover, .truck a:focus-visible { border-color: var(--red); box-shadow: 0 6px 18px rgba(28, 33, 40, .18); }
 .truck.soon > div { border-color: #3a434e; }
 .trust-in strong a { color: #12803f; }
+
+/* ---------------------------------------------------------------------------
+   CTP Core app palette (Ian, 30 Nov: "tie in the website colours to the app").
+   Tokens copied from ctpcore app/src/mobile/mobile.css. Like the app, the site
+   follows the device theme: light tokens by default, dark tokens when the
+   device is set to dark. Action colour is the app's amber; the logo red stays
+   only in the logo and the double-slash mark.
+   --------------------------------------------------------------------------- */
+:root {
+  --ink: #EEF1F5; --steel: #FFFFFF; --steel2: #E7EBF1; --line: #D2D9E2;
+  --chalk: #151A20; --dim: #57636F;
+  --amber: #A85600; --go: #12703F; --red: #ac0808;
+  --btn: #A85600; --btn-ink: #FFFFFF; --btn-hover: #8f4900;
+}
+.top, .hero, .foot, .truck a, .truck.soon > div {
+  --ink: #0B0D10; --steel: #151A20; --steel2: #1D242C; --line: #2B343F;
+  --chalk: #F4F7FA; --dim: #93A0AE; --amber: #FF8A1F; --go: #31D07C;
+  --btn: #FF8A1F; --btn-ink: #12161A; --btn-hover: #ff9d45;
+}
+.top { background: rgba(11, 13, 16, .96); }
+.foot { background: #0B0D10; }
+.hero .search input { background: #151A20; }
+.btn-red { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+.btn-red:hover { background: var(--btn-hover); color: var(--btn-ink); }
+a { text-decoration-color: var(--amber); }
+a:hover { color: var(--amber); }
+.top a:hover { color: #fff; }
+.nav a[aria-current] { box-shadow: 0 3px 0 var(--amber); }
+.search input:focus, input:focus, select:focus, textarea:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(255, 138, 31, .22); outline: none; }
+.truck a:hover, .truck a:focus-visible { border-color: #FF8A1F; }
+.trust-in li { border-left-color: var(--amber); }
+.trust-in strong a { color: var(--go); }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #0B0D10; --steel: #151A20; --steel2: #1D242C; --line: #2B343F;
+    --chalk: #F4F7FA; --dim: #93A0AE; --amber: #FF8A1F; --go: #31D07C;
+    --btn: #FF8A1F; --btn-ink: #12161A; --btn-hover: #ff9d45;
+    color-scheme: dark;
+  }
+  .band { background: #12161A; }
+  .trust-in strong a { color: #25d366; }
+}
+.sec a:hover, .sec a:focus-visible { border-color: var(--amber); }
+.steps li:first-child { border-top-color: var(--amber); }
+.steps h3::before { color: var(--amber); }
+.filters input[type=search]:focus, .filters select:focus, .join input:focus, .join textarea:focus { border-color: var(--amber); }
+.f-av input, .tick input, .chip input { accent-color: var(--amber); }
+.f-av label:has(input:checked), .chip:has(input:checked) { border-color: var(--amber); background: rgba(255, 138, 31, .14); }
