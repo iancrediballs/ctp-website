@@ -168,7 +168,7 @@ ${body}
     </div>
   </div>
 </footer>
-${scripts.map((s) => `<script src="${s}" defer></script>`).join("\n")}
+${[...scripts, "/truck-follow.js"].map((s) => `<script src="${s}" defer></script>`).join("\n")}
 </body>
 </html>
 `;
