@@ -57,7 +57,7 @@
     } catch (x) {
       show(x.message);
       btn.disabled = false;
-      btn.textContent = "Join the list";
+      btn.textContent = "Sign up";
     }
   });
 })();
