@@ -391,3 +391,51 @@ html, body { overflow-x: clip; }
   .landing .truck-make { font-size: 11px; padding: 2px 4px 1px; }
   .landing .truck-model { font-size: 16px; }
 }
+
+/* ---------------------------------------------------------------------------
+   Warmer look (Ian, 30 Nov: "the red looks a bit sinister ... more inviting").
+   - Red is the logo's own red (#AC0808 sampled from ctp_logo_light_v3), used
+     flat: no neon glow.
+   - Page surfaces are warm off-white; dark is kept only where the white
+     line-art needs it (header, hero, truck tiles, footer).
+   --------------------------------------------------------------------------- */
+:root {
+  --ink: #f6f3ee;      /* page */
+  --steel: #ffffff;    /* cards, bands */
+  --steel2: #efebe4;
+  --line: #ddd6cb;
+  --chalk: #1c2128;    /* text */
+  --dim: #5d6670;
+  --red: #ac0808;
+  --red-deep: #8a0606;
+  --slash: #8a8d92;
+  --go: #13804a;
+  --amber: #b35c00;
+  --glow: none;
+  color-scheme: light;
+}
+a:hover { color: var(--red); }
+.btn-red:hover { background: #c40d0d; }
+.btn-ghost:hover { border-color: var(--chalk); }
+.search input:focus { box-shadow: 0 0 0 3px rgba(172, 8, 8, .18); }
+
+/* dark islands: the logo and truck drawings are white line-art */
+.top, .hero, .foot, .truck a, .truck.soon > div {
+  --ink: #12171d; --steel: #1a2028; --steel2: #202731; --line: #2e3742;
+  --chalk: #f3f2ee; --dim: #a7afb8; --amber: #ff9a3c; --go: #31d07c;
+  color: var(--chalk);
+}
+.top { background: rgba(18, 23, 29, .96); }
+.top a:hover { color: #fff; }
+.hero { background: var(--ink); box-shadow: 0 0 0 100vmax var(--ink); clip-path: inset(0 -100vmax); }
+.hero .search input { background: #0c1015; }
+.foot { background: #12171d; }
+.hero-art::before, .truck-art::before { filter: none; opacity: .8; }
+.hero-art img, .truck-art img { filter: none; }
+
+/* the trust strip and truck band sit on the light page */
+.trust { background: var(--steel); }
+.band { background: var(--ink); }
+.truck a:hover, .truck a:focus-visible { border-color: var(--red); box-shadow: 0 6px 18px rgba(28, 33, 40, .18); }
+.truck.soon > div { border-color: #3a434e; }
+.trust-in strong a { color: #12803f; }
