@@ -1,12 +1,13 @@
 // Small line-art truck that trails the mouse pointer.
-// Desktop mouse only: off for touch/pen-only devices and for prefers-reduced-motion.
+// Shows only for real mouse movement (pointerType "mouse"), so touch-only phones and tablets
+// never see it, while touchscreen laptops do when the touchpad or a mouse moves.
+// Off for prefers-reduced-motion.
 // Never takes clicks (pointer-events: none) and the loop sleeps once the truck parks.
 // No inline style attributes (CSP style-src 'self'): styles are set through the CSSOM.
 (() => {
   "use strict";
-  const fine = matchMedia("(hover: hover) and (pointer: fine)");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  if (!fine.matches || calm.matches) return;
+  if (calm.matches) return;
 
   const NS = "http://www.w3.org/2000/svg";
   const W = 46, H = 30;            // drawn size in px
@@ -105,7 +106,7 @@
   }
 
   function onMove(e) {
-    if (e.pointerType && e.pointerType !== "mouse") return;
+    if (e.pointerType !== "mouse") return;
     if (!mounted) { document.body.append(el); mounted = true; }
     tx = e.clientX + OFF_X;
     ty = e.clientY + OFF_Y;
@@ -118,13 +119,14 @@
   addEventListener("pointermove", onMove, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => show(false));
   addEventListener("blur", () => show(false));
+  // A finger or pen on a touchscreen laptop: park the truck out of the way.
+  addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") show(false); }, { passive: true });
 
   const stop = () => {
-    if (fine.matches && !calm.matches) return;
+    if (!calm.matches) return;
     removeEventListener("pointermove", onMove);
     cancelAnimationFrame(raf);
     el.remove();
   };
-  fine.addEventListener?.("change", stop);
   calm.addEventListener?.("change", stop);
 })();
