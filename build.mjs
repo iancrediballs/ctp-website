@@ -227,6 +227,7 @@ function home({ parts, sections }) {
   const trucks = liveTrucks(sections);
 
   const body = `
+<div class="landing">
 <section class="hero">
   <div class="hero-copy">
     <h1>FAW JH6 parts, in stock in KZN.</h1>
@@ -246,14 +247,14 @@ ${trustStrip()}
 
 <section class="band">
   <div class="wrap">
-    <h2>Choose your truck</h2>
+    <div class="band-head"><h2>Choose your truck</h2><a class="more" href="/parts/">Or browse all ${parts.length} parts</a></div>
     <ul class="trucks">
       ${trucks.map(truckTile).join("\n      ")}
       ${SOON.map(soonTile).join("\n      ")}
     </ul>
-    <p><a class="more" href="/parts/">Or browse all ${parts.length} parts</a></p>
   </div>
 </section>
+</div>
 
 <section class="wrap how">
   <h2>How buying works</h2>

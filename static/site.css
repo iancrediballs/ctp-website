@@ -335,3 +335,59 @@ html, body { overflow-x: clip; }
 .trust-in strong a { color: var(--wa); text-decoration: none; }
 .trust-in span { font-size: 14px; color: var(--dim); }
 @media (max-width: 860px) { .trust-in { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Landing (Ian, 30 Nov): header, hero, trust strip and the truck tiles all fit
+   in the first screen on desktop and phone. Sizes follow the window height. */
+.landing { display: flex; flex-direction: column; min-height: calc(100svh - 73px); }
+.landing .hero { padding: clamp(12px, 3.2vh, 48px) 20px clamp(10px, 2.6vh, 32px); gap: 24px; }
+.landing .hero h1 { font-size: clamp(32px, min(5.4vw, 7.4vh), 74px); margin-bottom: .3em; }
+.landing .lede { font-size: clamp(15px, 2.1vh, 19px); margin: 0; }
+.landing .search { margin: clamp(10px, 2.2vh, 24px) 0 0; }
+.landing .search input, .landing .search .btn { height: clamp(42px, 6vh, 56px); }
+.landing .hero-art img { max-height: 30vh; width: auto; max-width: 100%; margin-left: auto; }
+.landing .trust-in { padding-block: clamp(8px, 1.4vh, 14px); }
+.landing .band { flex: 1 0 auto; padding: clamp(12px, 2.6vh, 36px) 0 clamp(10px, 2vh, 28px); }
+.landing .band h2 { font-size: clamp(22px, 3.6vh, 40px); margin: 0; }
+.landing .trucks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 18px); margin: clamp(8px, 1.6vh, 20px) 0 clamp(6px, 1.2vh, 14px); }
+.landing .truck-art { width: fit-content; max-width: 100%; margin: 0 auto; padding: clamp(6px, 1.4vh, 18px) 12px 4px; }
+.landing .truck-art img { height: clamp(64px, 15vh, 230px); width: auto; max-width: 100%; }
+.landing .truck-bar { padding: clamp(8px, 1.2vh, 14px) 14px; gap: 10px; flex-wrap: wrap; }
+.landing .truck-make { font-size: clamp(18px, 2.8vh, 30px); }
+.landing .truck-model { font-size: clamp(20px, 3.2vh, 34px); }
+.landing .truck-logo { height: clamp(26px, 4vh, 44px); }
+.landing .band .more { font-size: 15px; }
+@media (max-width: 900px) {
+  .landing .hero-art { display: none; }
+}
+@media (max-width: 640px) {
+  .landing { min-height: calc(100svh - 57px); }
+  .landing .hero { padding: 14px 16px 12px; }
+  .landing .hero h1 { font-size: clamp(28px, 9vw, 40px); }
+  .landing .lede { font-size: 14px; line-height: 1.4; }
+  .landing .search { flex-direction: row; margin-top: 12px; }
+  .landing .search input { height: 44px; font-size: 16px; padding: 0 12px; }
+  .landing .search .btn { height: 44px; padding: 0 14px; font-size: 15px; }
+  .landing .trust-in { padding: 8px 16px; gap: 6px 14px; }
+  .landing .trust-in li { padding-left: 8px; }
+  .landing .trust-in strong { font-size: 15px; }
+  .landing .trust-in span { font-size: 12px; line-height: 1.3; }
+  .landing .band { padding: 12px 0 10px; }
+  .landing .band h2 { font-size: 22px; }
+  .landing .trucks { gap: 8px; margin: 10px 0 8px; }
+  .landing .truck-art { padding: 6px 4px 2px; }
+  .landing .truck-art img { height: clamp(56px, 15vh, 150px); }
+  .landing .truck-bar { padding: 6px 8px 8px; gap: 2px 6px; justify-content: center; }
+  .landing .truck-make { font-size: 13px; padding: 3px 6px 2px; border-width: 1.5px; }
+  .landing .truck-model { font-size: 18px; }
+  .landing .truck-go { margin: 0; width: 100%; text-align: center; font-size: 11px; }
+}
+.band-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+.band-head h2 { margin: 0; }
+@media (max-width: 380px) {
+  .top { padding: 8px 12px; gap: 8px; }
+  .nav { gap: 10px; font-size: 14px; }
+  .nav .btn-sm { padding: 0 10px; }
+  .brand-logo { height: 32px; width: 106px; }
+  .landing .truck-make { font-size: 11px; padding: 2px 4px 1px; }
+  .landing .truck-model { font-size: 16px; }
+}
